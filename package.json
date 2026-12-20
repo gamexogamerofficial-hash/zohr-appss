@@ -6,8 +6,8 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win nsis --x64",
-    "build:mac": "electron-builder --mac dmg"
+ "build:win": "electron-builder --win nsis --x64 --publish never",
+ "build:mac": "electron-builder --mac dmg --publish never"
   },
   "build": {
     "appId": "app.zohr.islam",
