@@ -1,0 +1,86 @@
+name: Build Zohr Apps (Windows, macOS, Android)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run build:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zohr-Windows
+          path: dist/Zohr-Setup.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm run build:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zohr-macOS
+          path: dist/*.dmg
+
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Create minimal www placeholder & install Capacitor
+        run: |
+          mkdir -p www
+          cp offline.html www/index.html
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android
+          npx cap add android
+          npx cap sync android
+      - name: Build Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Zohr-Android
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  publish-release:
+    needs: [build-windows, build-macos, build-android]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Rename Android APK cleanly
+        run: |
+          mv artifacts/Zohr-Android/app-debug.apk artifacts/Zohr-Android/Zohr-Android.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/Zohr-Windows/Zohr-Setup.exe
+            artifacts/Zohr-macOS/*.dmg
+            artifacts/Zohr-Android/Zohr-Android.apk
+          generate_release_notes: true
