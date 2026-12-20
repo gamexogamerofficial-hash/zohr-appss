@@ -1,0 +1,19 @@
+{
+  "appId": "app.zohr.islam",
+  "appName": "Zohr",
+  "webDir": "www",
+  "backgroundColor": "#08110f",
+  "server": {
+    "url": "https://zohr.vercel.app/",
+    "cleartext": false,
+    "allowNavigation": [
+      "zohr.vercel.app",
+      "accounts.google.com",
+      "luzwpjetrpaaooffimdz.supabase.co"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#08110f",
+    "allowMixedContent": false
+  }
+}
